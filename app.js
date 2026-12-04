@@ -26,6 +26,10 @@ const gbp=p=>'£'+(Math.max(0,p||0)/100).toFixed(2);
 const isFoil=f=>/^(foil|etched)/i.test(f||'');
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+// big things (the manager's working copy of thousands of cards) live in IndexedDB: localStorage only holds ~5 MB
+const idb=(()=>{let p=null;const db=()=>p||(p=new Promise((ok,no)=>{const r=indexedDB.open('manahoard',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+  const tx=(mode,fn)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
+  return {get:k=>tx('readonly',s=>s.get(k)).catch(()=>undefined),set:(k,v)=>tx('readwrite',s=>s.put(v,k))}})();
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 const CONDS={MT:'Mint',NM:'Near Mint',EX:'Excellent',GD:'Good',LP:'Light Played',PL:'Played',PO:'Poor'};
@@ -537,7 +541,8 @@ function sfStatus(){const e=$('#sfstatus');if(e)e.textContent=sfText();const st=
 /* ---------- persistence ---------- */
 let saveTimer=null;
 function markDirty(){clearTimeout(saveTimer);saveTimer=setTimeout(save,400);const ss=$('#savestate');if(ss){ss.textContent='Unpublished changes';ss.classList.add('low')}}
-function save(){store.set('mh-work',{settings:S.settings,items:S.items,basedOn:S.basedOn||PUB.updated||null})}
+function save(){const w={settings:S.settings,items:S.items,basedOn:S.basedOn||PUB.updated||null};
+  idb.set('mh-work',structuredClone(w)).then(()=>{try{localStorage.removeItem('mh-work')}catch{}}).catch(()=>{try{localStorage.setItem('mh-work',JSON.stringify(w))}catch{toast('Couldn’t save your changes in this browser: publish soon or export a backup')}})}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ---------- basket ---------- */
@@ -835,7 +840,7 @@ async function boot(){
   try{const r=await fetch(CONFIG.stockFile,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
     PUB={items:clean(j.items),settings:{...structuredClone(DEFAULTS),...(j.settings||{})},updated:j.updated||null,ok:true};PUB.settings.pt={...structuredClone(DEFAULTS.pt),...((j.settings||{}).pt||{})};PUB.settings.collections=(Array.isArray((j.settings||{}).collections)?j.settings.collections:structuredClone(DEFAULTS.collections)).map(colNorm)}
   catch{PUB.ok=false;console.warn('Could not load',CONFIG.stockFile,'— showing sample stock. Serve the site over http(s), not file://.')}
-  const w=store.get('mh-work',null);
+  const w=(await idb.get('mh-work'))||store.get('mh-work',null);
   if(w&&Array.isArray(w.items)){S.items=clean(w.items);S.settings={...structuredClone(DEFAULTS),...(w.settings||{})};S.basedOn=w.basedOn||null;S.settings.pt={...structuredClone(DEFAULTS.pt),...(S.settings.pt||{})};
     S.stale=!!(PUB.ok&&PUB.updated&&(!S.basedOn||Date.parse(PUB.updated)>Date.parse(S.basedOn))&&unpublished())}
   else{S.items=structuredClone(PUB.items);S.settings=structuredClone(PUB.settings);S.basedOn=PUB.updated}
