@@ -12,7 +12,7 @@ const CONFIG={
   minOrder:200,                           // pence: smallest basket you'll post (0 = off). Keep in step with MIN_ORDER in wrangler.toml
   splash:true,                            // little opening animation when the site or app starts
   dispatchPromise:'Order by 2pm Mon–Fri, posted the same day',
-  packingPromise:['Every single sleeved and toploadered','Condition checked by hand','Posted from the UK by Royal Mail','Same-day dispatch before 2pm'],
+  packingPromise:['Every single comes sleeved and in a Toploader','Condition checked by hand','Posted from the UK by Royal Mail','Same-day dispatch before 2pm'],
   // reviews: add your links when you have them (shown as buttons; nothing is invented)
   reviews:{trustpilotUrl:'',googleReviewsUrl:''},
   // who you are: shown on the Policies page (UK online sellers must show a name and postal address)
