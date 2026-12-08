@@ -137,7 +137,7 @@ function parseDeck(text){
     const k=deckNorm(name);const ex=want.get(k);
     if(ex)ex.qty+=qty;else want.set(k,{name,qty,set,num,foil})}
   return {lines:[...want.values()],skipped}}
-const deckState={text:store.get('mh-deck',''),pref:'cheap',basics:true,result:null};
+const deckState={text:store.get('mh-deck',''),pref:'cheap',basics:true,result:null,page:0};
 function matchDeck(){
   const {list}=catalogue(),pool=list.filter(p=>p.qty>0);const used=new Map(basket.map(b=>[b.id,b.qty])),inB=new Map(used);
   const parsed=parseDeck(deckState.text);const rows=[];
@@ -157,7 +157,7 @@ function pDeck(){
   if(deckState.result)matchDeck();
   const R=deckState.result;
   const found=R?R.rows.filter(r=>r.got>0):[],missing=R?R.rows.filter(r=>!r.skippedBasic&&r.got<r.w.qty):[];
-  const pv=a=>a.reduce((s,x)=>s+x.p.price*x.take,0),total=found.reduce((s,r)=>s+pv(r.picks)+pv(r.held||[]),0),addTotal=found.reduce((s,r)=>s+pv(r.picks),0),cards=found.reduce((s,r)=>s+r.got,0),toAdd=found.reduce((s,r)=>s+r.picks.reduce((a,x)=>a+x.take,0),0),inBasket=cards-toAdd,wanted=R?R.rows.filter(r=>!r.skippedBasic).reduce((s,r)=>s+r.w.qty,0):0;
+  const pv=a=>a.reduce((s,x)=>s+x.p.price*x.take,0),total=found.reduce((s,r)=>s+pv(r.picks)+pv(r.held||[]),0),addTotal=found.reduce((s,r)=>s+pv(r.picks),0),cards=found.reduce((s,r)=>s+r.got,0),toAdd=found.reduce((s,r)=>s+r.picks.reduce((a,x)=>a+x.take,0),0),inBasket=cards-toAdd,wanted=R?R.rows.filter(r=>!r.skippedBasic).reduce((s,r)=>s+r.w.qty,0):0,PER=20,pages=Math.max(1,Math.ceil(found.length/PER)),pg=Math.min(deckState.page||0,pages-1),shown=found.slice(pg*PER,pg*PER+PER);
   return `<section class="wrap shophead"><h1>Deck Builder</h1><p class="muted">Paste a decklist from Moxfield, Archidekt, ManaBox or anywhere else. We'll find everything that's in the hoard, add it to your basket in one go, and list what's missing.</p></section>
   <section class="wrap deckgrid">
    <div class="box" style="display:grid;gap:12px;align-content:start">
@@ -169,8 +169,9 @@ function pDeck(){
     <p class="muted small" style="margin:0">Works with “1 Card Name”, “1x Card Name”, set codes like “(CMR) 472”, Archidekt tags and section headings.</p>
    </div>
    <div>${R?`<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px"><div class="stat"><b>${cards}/${wanted}</b><span>cards in the hoard</span></div><div class="stat"><b>${gbp(total)}</b><span>for what we have</span></div><div class="stat"><b>${missing.length}</b><span>still to find</span></div></div>
-    ${found.length?`<div class="tbl"><table class="decktable"><thead><tr><th>Card</th><th>Copy</th><th class="n">Qty</th><th class="n">Price</th></tr></thead><tbody>${found.map(r=>[...(r.held||[]).map(x=>({...x,inB:true})),...r.picks].map((x,j)=>`<tr><td>${j?'':`<b>${esc(r.w.name)}</b>${r.got<r.w.qty?` <span class="pill low">${r.got} of ${r.w.qty}</span>`:''}`}</td><td><button class="linkbtn" data-open="${esc(x.p.id)}">${esc(x.p.set)}${x.p.num?' #'+esc(x.p.num):''}</button> <span class="cond c-${condTone(x.p.cond)}">${esc(x.p.cond)}</span>${isFoil(x.p.finish)?' <span class="badge foil">Foil</span>':r.w.foil?' <span class="muted small">(non-foil: no foil in stock)</span>':''}</td><td class="n">${x.take}${x.inB?' <span class="pill">in basket</span>':''}</td><td class="n">${gbp(x.p.price*x.take)}</td></tr>`).join('')).join('')}</tbody></table></div>
-     <div class="row" style="margin:14px 0">${toAdd?`<button class="btn gold" id="deckAdd">Add ${toAdd} card${toAdd===1?'':'s'} to basket · ${gbp(addTotal)}</button>`:`<button class="btn gold" id="deckView">View basket</button>`}${inBasket?`<span class="muted">${toAdd?'':'All '}${inBasket} card${inBasket===1?'':'s'} from this list ${inBasket===1?'is':'are'} in your basket</span>`:''}</div>`:'<div class="empty"><h3>None of these are in the hoard yet</h3><p>Send us the list and we’ll keep an eye out.</p></div>'}
+    ${found.length?`<div class="row" id="deckActions" style="margin:0 0 14px">${toAdd?`<button class="btn gold" id="deckAdd">Add ${pages>1?'all ':''}${toAdd} card${toAdd===1?'':'s'} to basket · ${gbp(addTotal)}</button>`:`<button class="btn gold" id="deckView">View basket</button>`}${inBasket?`<span class="muted">${toAdd?'':'All '}${inBasket} card${inBasket===1?'':'s'} from this list ${inBasket===1?'is':'are'} in your basket</span>`:''}</div>
+     <div class="tbl"><table class="decktable"><thead><tr><th>Card</th><th>Copy</th><th class="n">Qty</th><th class="n">Price</th></tr></thead><tbody>${shown.map(r=>[...(r.held||[]).map(x=>({...x,inB:true})),...r.picks].map((x,j)=>`<tr><td>${j?'':`<b>${esc(r.w.name)}</b>${r.got<r.w.qty?` <span class="pill low">${r.got} of ${r.w.qty}</span>`:''}`}</td><td><button class="linkbtn" data-open="${esc(x.p.id)}">${esc(x.p.set)}${x.p.num?' #'+esc(x.p.num):''}</button> <span class="cond c-${condTone(x.p.cond)}">${esc(x.p.cond)}</span>${isFoil(x.p.finish)?' <span class="badge foil">Foil</span>':r.w.foil?' <span class="muted small">(non-foil: no foil in stock)</span>':''}</td><td class="n">${x.take}${x.inB?' <span class="pill">in basket</span>':''}</td><td class="n">${gbp(x.p.price*x.take)}</td></tr>`).join('')).join('')}</tbody></table></div>
+     ${pages>1?`<div style="margin:14px 0;display:grid;gap:8px;justify-items:center"><span class="muted small">Showing ${pg*PER+1}–${Math.min(found.length,pg*PER+PER)} of ${found.length} · page ${pg+1} of ${pages}</span><div class="row"><button class="btn ghost sm" data-dpage="${pg-1}"${pg?'':' disabled'}>‹ Previous 20</button><button class="btn ghost sm" data-dpage="${pg+1}"${pg<pages-1?'':' disabled'}>Next 20 ›</button></div></div>`:''}`:'<div class="empty"><h3>None of these are in the hoard yet</h3><p>Send us the list and we’ll keep an eye out.</p></div>'}
     ${missing.length?`<details class="box missing"${found.length?'':' open'}><summary><b>Not in the hoard (${missing.length})</b></summary><ul>${missing.map(r=>`<li>${r.w.qty-r.got} × ${esc(r.w.name)}${r.got?` <span class="muted small">(we have ${r.got})</span>`:''}</li>`).join('')}</ul>
      <div class="row"><button class="btn ghost sm" id="deckCopyMissing">Copy missing list</button><a class="btn ghost sm" href="mailto:${esc(CONFIG.shopEmail)}?subject=${encodeURIComponent('Can the Hoard find these?')}&body=${encodeURIComponent('Hello Mana Hoard,\n\nCould you look out for these cards for me?\n\n'+missing.map(r=>`${r.w.qty-r.got} ${r.w.name}`).join('\n')+'\n\nThanks!')}">Ask the Hoard to find them</a></div></details>`:''}
     ${R.rows.some(r=>r.skippedBasic)?`<p class="muted small">Basic lands skipped (${R.rows.filter(r=>r.skippedBasic).map(r=>esc(r.w.name)).join(', ')}).</p>`:''}`
@@ -755,9 +756,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
     if(ph)it.photo=ph;S.items.unshift(it);markDirty();render(false);toast(`${name} added and live`);return}
   if(t.id==='ownDeckGo'){ownDeck.text=$('#ownDeckText').value;store.set('mh-owndeck',ownDeck.text);if(!ownDeck.text.trim()){toast('Paste a decklist first');return}checkOwnDeck();render(false);return}
   if(t.id==='ownDeckMissing'&&ownDeck.res){const txt=ownDeck.res.rows.filter(r=>!r.basic&&r.live+r.draft<r.w.qty).map(r=>`${r.w.qty-r.live-r.draft} ${r.w.name}`).join('\n');toast(txt?(await copy(txt)?'Missing cards copied':'Copy was blocked'):'You have everything!');return}
-  if(t.id==='deckFind'){deckState.text=$('#decktext').value;store.set('mh-deck',deckState.text);if(!deckState.text.trim()){toast('Paste a decklist first');return}matchDeck();render(false);document.querySelector('.deckgrid>div:last-child')?.scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(t.id==='deckClear'){deckState.text='';deckState.result=null;store.set('mh-deck','');render(false);return}
+  if(t.id==='deckFind'){deckState.text=$('#decktext').value;store.set('mh-deck',deckState.text);if(!deckState.text.trim()){toast('Paste a decklist first');return}deckState.page=0;matchDeck();render(false);document.querySelector('.deckgrid>div:last-child')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.id==='deckClear'){deckState.text='';deckState.result=null;deckState.page=0;store.set('mh-deck','');render(false);return}
   if(t.id==='deckView'){openDrawer(true);return}
+  if(t.dataset.dpage!==undefined){deckState.page=+t.dataset.dpage;render(false);document.querySelector('#deckActions')?.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(t.id==='deckAdd'&&deckState.result){let n=0;deckState.result.rows.forEach(r=>r.picks.forEach(x=>{const b=basket.find(y=>y.id===x.p.id);if(b)b.qty=Math.min(x.p.qty,b.qty+x.take);else basket.push({id:x.p.id,qty:x.take});n+=x.take}));store.set('mh-basket',basket);renderBasket();matchDeck();render(false);toast(`${n} card${n===1?'':'s'} added to your basket`);openDrawer(true);return}
   if(t.id==='deckCopyMissing'&&deckState.result){const txt=deckState.result.rows.filter(r=>!r.skippedBasic&&r.got<r.w.qty).map(r=>`${r.w.qty-r.got} ${r.w.name}`).join('\n');toast(await copy(txt)?'Missing cards copied':'Copy was blocked');return}
   if(t.id==='printSheet'){try{if(IN_APP&&window.ManaHoardApp.print)window.ManaHoardApp.print(document.querySelector('.sheet h2')?.textContent||'Mana Hoard');else window.print()}catch{toast('Use your browser’s Print option to save it as a PDF')}return}
@@ -819,8 +821,8 @@ let qt;document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='mq'){clearTimeout(qt);qt=setTimeout(()=>{mgr.q=t.value;mgr.shown=100;render(false);const m=$('#mq');m.focus();m.setSelectionRange(m.value.length,m.value.length)},250)}});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='fcol'){shop.col=t.value;shop.shown=48;renderResults()}
-  if(t.id==='deckpref'){deckState.pref=t.value;if(deckState.result){matchDeck();render(false)}}
-  if(t.id==='deckbasics'){deckState.basics=t.checked;if(deckState.result){matchDeck();render(false)}}
+  if(t.id==='deckpref'){deckState.pref=t.value;deckState.page=0;if(deckState.result){matchDeck();render(false)}}
+  if(t.id==='deckbasics'){deckState.basics=t.checked;deckState.page=0;if(deckState.result){matchDeck();render(false)}}
   if(t.id==='fcond'){shop.cond=t.value;renderResults()}if(t.id==='flang'){shop.lang=t.value;renderResults()}if(t.id==='fmax'){shop.max=+t.value;renderResults()}if(t.id==='fset'){shop.set=t.value;renderResults()}if(t.id==='fsort'){shop.sort=t.value;renderResults()}if(t.id==='fstock'){shop.stock=t.checked;renderResults()}if(t.id==='fsale'){shop.sale=t.checked;renderResults()}
   if(t.dataset&&t.dataset.cf){colChange(t);return}
   if(t.dataset&&t.dataset.inv){const k=t.dataset.inv;inv[k]=k==='post'?Math.max(0,Math.round((parseFloat(t.value)||0)*100)):t.value;saveInv();if(k==='post')render(false);return}
