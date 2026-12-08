@@ -561,7 +561,8 @@ function renderBasket(){
   $('#dfoot').innerHTML=lines.length?`<div class="bar" style="margin:0"><span>Subtotal</span><b class="price">${gbp(sub)}</b></div>${postageBar(sub)}<p class="muted small" style="margin:0">${CONFIG.dispatchPromise?`<b>${esc(CONFIG.dispatchPromise)}.</b> `:''}${letterHint(lines,sub)}${CONFIG.checkoutUrl?'Choose postage at checkout. Got a discount code? Add it on the payment page.':'Send your basket by email and the shop will confirm stock, delivery and payment.'}</p>
    <div><label class="l" for="bnote">Note (optional)</label><input type="text" id="bnote" placeholder="e.g. combine postage with last order" value="${esc(store.get('mh-note',''))}"></div>
    ${sub<(+CONFIG.minOrder||0)?`<p class="note" style="margin:0">Our minimum order is <b>${gbp(CONFIG.minOrder)}</b>: add <b>${gbp(CONFIG.minOrder-sub)}</b> more to check out.</p>`:`${CONFIG.checkoutUrl?`${payButton()}<button class="btn ghost" id="sendReq">Email this order instead</button>`:`<button class="btn gold" id="sendReq">Email this order</button>`}<a class="linkbtn" href="#order" style="text-align:center">View &amp; print order summary</a>`}
-   ${CONFIG.checkoutUrl?'':`<p class="muted small" style="margin:0">Or send it to ${esc(CONFIG.shopEmail)}</p>`}`:''}
+   ${CONFIG.checkoutUrl?'':`<p class="muted small" style="margin:0">Or send it to ${esc(CONFIG.shopEmail)}</p>`}
+   <button class="linkbtn emptyb" id="emptyBasket">Empty basket</button>`:''}
 function summary(){return basket.map(b=>{const l=byId(b.id);return `${b.qty} x ${l.name} (${l.set} ${l.num||''}, ${l.cond}, ${l.finish}) @ ${gbp(l.price)}`}).join('\n')+`\nSubtotal: ${gbp(basket.reduce((s,b)=>s+byId(b.id).price*b.qty,0))}`}
 function sendRequest(){
   if(basket.reduce((s,b)=>s+(byId(b.id)?.price||0)*b.qty,0)<(+CONFIG.minOrder||0)){toast(`Minimum order is ${gbp(CONFIG.minOrder)}`);return}
@@ -746,6 +747,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
   if(t.dataset.jar){shop={...SHOP0,col:t.dataset.jar};location.hash='shop';if(route()==='shop')render(true);return}
   if(t.id==='clearCol'){shop.col='';shop.shown=48;renderResults();const fc=$('#fcol');if(fc)fc.value='';return}
   if(t.id==='flip'){const w=t.closest('.dlg').querySelector('.flipbox');w.classList.toggle('back');t.textContent=w.classList.contains('back')?'Show front':'Show back';return}if(t.id==='closeBasket'){openDrawer(false);return}
+  if(t.id==='emptyBasket'){
+    // two taps so a stray tap can't clear the basket
+    if(t.dataset.armed){basket=[];store.set('mh-basket',basket);store.set('mh-note','');renderBasket();if(['order','deck'].includes(route()))render(false);toast('Basket emptied')}
+    else{t.dataset.armed='1';t.classList.add('armed');t.textContent='Tap again to empty your basket';setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.classList.remove('armed');t.textContent='Empty basket'}},4000)}
+    return}
   if(t.dataset.bq){const b=basket.find(x=>x.id===t.dataset.bq);if(b){b.qty+=+t.dataset.d;if(b.qty<=0)basket=basket.filter(x=>x!==b);store.set('mh-basket',basket);renderBasket()}return}
   if(t.id==='sendReq'){sendRequest();return}
   if(t.id==='payNow'){startCheckout(t);return}
