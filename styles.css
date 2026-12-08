@@ -508,3 +508,5 @@ s.was{color:var(--muted);font-weight:500;font-size:.78em;text-decoration-thickne
 .qadd.done{background:var(--forest);border-color:var(--forest);color:#1b110b;opacity:1}
 @media(max-width:700px){.pcell .pcard{padding-bottom:52px}.qadd{left:8px;right:8px;bottom:8px;min-height:36px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){.pcell:hover{transform:none}}
+/* .promise{margin:0} was cancelling .wrap's centring on the home-page promise bar */
+.promise.wrap{margin-inline:auto}

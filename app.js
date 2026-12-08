@@ -16,7 +16,7 @@ const CONFIG={
   // reviews: add your links when you have them (shown as buttons; nothing is invented)
   reviews:{trustpilotUrl:'',googleReviewsUrl:''},
   // who you are: shown on the Policies page (UK online sellers must show a name and postal address)
-  business:{name:'Mana Hoard',owner:'',address:'',vatNumber:''}
+  business:{name:'ManaHoard',owner:'',address:'',vatNumber:''}
 };
 /* ============================================================== */
 const IN_APP=/ManaHoardApp\//.test(navigator.userAgent)&&!!window.ManaHoardApp; // running inside the Android app
@@ -175,7 +175,7 @@ function pDeck(){
      <div class="tbl"><table class="decktable"><thead><tr><th>Card</th><th>Copy</th><th class="n">Qty</th><th class="n">Price</th></tr></thead><tbody>${shown.map(r=>[...(r.held||[]).map(x=>({...x,inB:true})),...r.picks].map((x,j)=>`<tr><td>${j?'':`<b>${esc(r.w.name)}</b>${r.got<r.w.qty?` <span class="pill low">${r.got} of ${r.w.qty}</span>`:''}`}</td><td><button class="linkbtn" data-open="${esc(x.p.id)}">${esc(x.p.set)}${x.p.num?' #'+esc(x.p.num):''}</button> <span class="cond c-${condTone(x.p.cond)}">${esc(x.p.cond)}</span>${isFoil(x.p.finish)?' <span class="badge foil">Foil</span>':r.w.foil?' <span class="muted small">(non-foil: no foil in stock)</span>':''}</td><td class="n">${x.take}${x.inB?' <span class="pill">in basket</span>':''}</td><td class="n">${gbp(x.p.price*x.take)}</td></tr>`).join('')).join('')}</tbody></table></div>
      ${pages>1?`<div style="margin:14px 0;display:grid;gap:8px;justify-items:center"><span class="muted small">Showing ${pg*PER+1}–${Math.min(found.length,pg*PER+PER)} of ${found.length} · page ${pg+1} of ${pages}</span><div class="row"><button class="btn ghost sm" data-dpage="${pg-1}"${pg?'':' disabled'}>‹ Previous 20</button><button class="btn ghost sm" data-dpage="${pg+1}"${pg<pages-1?'':' disabled'}>Next 20 ›</button></div></div>`:''}`:'<div class="empty"><h3>None of these are in the hoard yet</h3><p>Send us the list and we’ll keep an eye out.</p></div>'}
     ${missing.length?`<details class="box missing"${found.length?'':' open'}><summary><b>Not in the hoard (${missing.length})</b></summary><ul>${missing.map(r=>`<li>${r.w.qty-r.got} × ${esc(r.w.name)}${r.got?` <span class="muted small">(we have ${r.got})</span>`:''}</li>`).join('')}</ul>
-     <div class="row"><button class="btn ghost sm" id="deckCopyMissing">Copy missing list</button><a class="btn ghost sm" href="mailto:${esc(CONFIG.shopEmail)}?subject=${encodeURIComponent('Can the Hoard find these?')}&body=${encodeURIComponent('Hello Mana Hoard,\n\nCould you look out for these cards for me?\n\n'+missing.map(r=>`${r.w.qty-r.got} ${r.w.name}`).join('\n')+'\n\nThanks!')}">Ask the Hoard to find them</a></div></details>`:''}
+     <div class="row"><button class="btn ghost sm" id="deckCopyMissing">Copy missing list</button><a class="btn ghost sm" href="mailto:${esc(CONFIG.shopEmail)}?subject=${encodeURIComponent('Can the Hoard find these?')}&body=${encodeURIComponent('Hello ManaHoard,\n\nCould you look out for these cards for me?\n\n'+missing.map(r=>`${r.w.qty-r.got} ${r.w.name}`).join('\n')+'\n\nThanks!')}">Ask the Hoard to find them</a></div></details>`:''}
     ${R.rows.some(r=>r.skippedBasic)?`<p class="muted small">Basic lands skipped (${R.rows.filter(r=>r.skippedBasic).map(r=>esc(r.w.name)).join(', ')}).</p>`:''}`
    :`<div class="empty"><h3>Your list, matched to the hoard</h3><p>Paste a decklist and press <b>Find my cards</b>.</p></div>`}</div>
   </section>`}
@@ -198,13 +198,13 @@ function pPolicies(){
     <p>Prices are in pounds sterling and include everything except postage, which is shown before you pay. ${CONFIG.checkoutUrl?'Payments are handled securely by Stripe: pay by card, Apple Pay or Google Pay. We never see or store your card details.':'Orders are confirmed by email, and we send an invoice with payment details.'}${B.vatNumber?` VAT number: ${esc(B.vatNumber)}.`:''}</p>
     <p>Discount codes are entered on the payment page; one code per order unless stated. If a card sells out between you ordering and us packing, we’ll refund it straight away.</p></article>
    <article class="box" id="privacy"><h2>Privacy</h2>
-    <p>${esc(B.name||'Mana Hoard')} looks after the details you give us when you order: your name, email, delivery address and what you bought. We use them only to process, post and support your order, and keep order records for six years for tax purposes.</p>
+    <p>${esc(B.name||'ManaHoard')} looks after the details you give us when you order: your name, email, delivery address and what you bought. We use them only to process, post and support your order, and keep order records for six years for tax purposes.</p>
     <p>We share them only with the services that make your order happen: Stripe (payments) and Royal Mail (delivery). We never sell your data or send marketing you haven’t asked for.</p>
     <p>This website sets no advertising or tracking cookies. Your basket and any notes are saved in your own browser so they’re there when you come back. Card images and card data come from Scryfall, and the site is hosted by GitHub Pages.</p>
     <p>You can ask to see, correct or delete the information we hold about you by emailing ${em}. If you’re unhappy with how we’ve handled your data, you can complain to the Information Commissioner’s Office (ico.org.uk).</p></article>
    <article class="box" id="about-us"><h2>Who we are</h2>
-    <p><b>${esc(B.name||'Mana Hoard')}</b>${B.owner?`, run by ${esc(B.owner)}`:''}${B.address?`<br>${esc(B.address).replace(/\n/g,'<br>')}`:''}<br>Email: ${em}</p>
-    <p class="muted small">Magic: The Gathering and its card names and images are property of Wizards of the Coast. Mana Hoard is an independent shop, not affiliated with or endorsed by Wizards of the Coast or Scryfall.</p></article>
+    <p><b>${esc(B.name||'ManaHoard')}</b>${B.owner?`, run by ${esc(B.owner)}`:''}${B.address?`<br>${esc(B.address).replace(/\n/g,'<br>')}`:''}<br>Email: ${em}</p>
+    <p class="muted small">Magic: The Gathering and its card names and images are property of Wizards of the Coast. ManaHoard is an independent shop, not affiliated with or endorsed by Wizards of the Coast or Scryfall.</p></article>
   </section>`}
 
 /* ---------- pages ---------- */
@@ -228,7 +228,7 @@ function pHome(){
   const motes=Array.from({length:12},(_,i)=>`<i class="mote" style="--x:${6+i*7.8}%;--y:${18+(i*29)%60}%;--d:${7+(i*37)%6}s;--dl:-${(i*1.3)%8}s"></i>`).join('');
   const jars=JARS(list);
   return `<section class="hero"><div class="wrap hgrid"><div class="htext">
-   <h1 class="hlogo"><picture><source srcset="assets/logo.webp" type="image/webp"><img src="assets/logo.png" alt="Mana Hoard" width="880" height="817" fetchpriority="high"></picture></h1>
+   <h1 class="hlogo"><picture><source srcset="assets/logo.webp" type="image/webp"><img src="assets/logo.png" alt="ManaHoard" width="880" height="817" fetchpriority="high"></picture></h1>
    <p class="tagline">Every card has a <em>legend</em>.</p>
    <p class="lead">Curl up in the hoard. Singles, Commander staples and sealed Magic: The Gathering, gathered and cared for by an independent UK shop run by a player.</p>
    <form class="hsearch" id="hsearch" role="search"><input type="search" id="hq" placeholder="What are you hunting for?" aria-label="Search cards" autocomplete="off"><button class="btn gold" type="submit">Search</button></form>
@@ -242,7 +242,7 @@ function pHome(){
    ${treasures.length?`<div class="grid rail">${treasures.map(pcard).join('')}</div>`:'<div class="empty"><h3>The Hoard is being stocked.</h3><p>New cards are on their way — check back soon.</p></div>'}</div></section>
   <section class="band wrap"><div class="head"><h2>Fresh from the burrow</h2><a href="#shop">Browse more →</a></div>
    <div class="grid rail">${recent.map(pcard).join('')}</div></section>
-  <section class="surface"><div class="band wrap lore"><div><h2>Made by players. Here for the community.</h2><p class="muted">Mana Hoard is an independent UK card shop where fantasy, strategy and collecting meet. We specialise in Magic: The Gathering, with a soft spot for Commander, and every card is checked and packed by hand before it leaves the burrow.</p><a class="btn ghost" href="#about">Our story</a></div>
+  <section class="surface"><div class="band wrap lore"><div><h2>Made by players. Here for the community.</h2><p class="muted">ManaHoard is an independent UK card shop where fantasy, strategy and collecting meet. We specialise in Magic: The Gathering, with a soft spot for Commander, and every card is checked and packed by hand before it leaves the burrow.</p><a class="btn ghost" href="#about">Our story</a></div>
    <div class="tri"><div class="box"><h3>Commander</h3><p>Lovingly curated staples</p></div><div class="box"><h3>Community</h3><p>Real-player support</p></div><div class="box"><h3>Care</h3><p>Every order packed by hand</p></div></div></div></section>
   ${reviewsBand()}`}
 
@@ -296,8 +296,8 @@ function pCommander(){
 const pTales=()=>`<section class="band wrap"><h1>Stories from the table.</h1><p class="muted">Deck features, let’s plays and collecting deep dives. Nothing published yet — this space is ready for the first tale.</p></section>
   <section class="wrap"><div class="tri"><div class="box"><span>Commander</span><h3>Deck features</h3><p>Budget builds, new strategies and legendary combinations.</p></div><div class="box"><span>Video</span><h3>Let’s play</h3><p>Gameplay, product openings and community moments.</p></div><div class="box"><span>Collecting</span><h3>Coming soon</h3><p>Set deep dives and good finds for collectors.</p></div></div></section>`;
 const pAbout=()=>`<section class="band wrap" style="max-width:780px"><h1>Every card has a legend.</h1>
-  <p>Welcome to Mana Hoard, an independent UK trading card store where fantasy, strategy and collecting come together.</p>
-  <p>Born from a love of high fantasy, knights, legendary battles and tabletop gaming, Mana Hoard helps players and collectors discover their next treasure.</p>
+  <p>Welcome to ManaHoard, an independent UK trading card store where fantasy, strategy and collecting come together.</p>
+  <p>Born from a love of high fantasy, knights, legendary battles and tabletop gaming, ManaHoard helps players and collectors discover their next treasure.</p>
   <p>We specialise in Magic: The Gathering, with a particular passion for Commander. Whether you're searching for the final card for your deck, discovering a new commander or expanding your collection, we want exploring the Hoard to feel like part of the adventure.</p>
   <p>As we grow, we hope to share more of that adventure through deck features, gameplay videos and conversations with the community.</p>
   <a class="btn" href="#shop">Browse the Hoard</a></section>`;
@@ -344,7 +344,7 @@ const KIND_OPTS=['Play booster pack','Collector booster pack','Play booster box'
 function addProductForm(){
   return `<details class="box addprod"${S.items.some(i=>!isCard(i))?'':' open'}><summary><b>Add a product</b> <span class="muted small">sealed product, sleeves, dice, merch: anything that isn't in a card export</span></summary>
    <div class="apgrid">
-    <div class="wide"><label class="l" for="apName">Name</label><input type="text" id="apName" placeholder="e.g. Foundations Play Booster, Mana Hoard playmat"></div>
+    <div class="wide"><label class="l" for="apName">Name</label><input type="text" id="apName" placeholder="e.g. Foundations Play Booster, ManaHoard playmat"></div>
     <div><label class="l" for="apKind">Type</label><select id="apKind">${KIND_OPTS.map(k=>`<option>${k}</option>`).join('')}</select></div>
     <div><label class="l" for="apSet">Set code <span class="muted small">(optional)</span></label><input type="text" id="apSet" placeholder="e.g. FDN" maxlength="6"></div>
     <div><label class="l" for="apPrice">Price £</label><input type="number" id="apPrice" min="0" step="0.01" placeholder="5.49"></div>
@@ -569,8 +569,8 @@ function summary(){return basket.map(b=>{const l=byId(b.id);return `${b.qty} x $
 function sendRequest(){
   if(basket.reduce((s,b)=>s+(byId(b.id)?.price||0)*b.qty,0)<(+CONFIG.minOrder||0)){toast(`Minimum order is ${gbp(CONFIG.minOrder)}`);return}
   const n=$('#bnote');if(n)store.set('mh-note',n.value);const note=store.get('mh-note','');const ref=orderRef();
-  const body=`Hello Mana Hoard,\n\nI'd like to order (ref ${ref}):\n\n${summary()}\n${note?`\nNote: ${note}\n`:''}\nThanks!`;
-  location.href=`mailto:${CONFIG.shopEmail}?subject=${encodeURIComponent('Mana Hoard order '+ref)}&body=${encodeURIComponent(body)}`}
+  const body=`Hello ManaHoard,\n\nI'd like to order (ref ${ref}):\n\n${summary()}\n${note?`\nNote: ${note}\n`:''}\nThanks!`;
+  location.href=`mailto:${CONFIG.shopEmail}?subject=${encodeURIComponent('ManaHoard order '+ref)}&body=${encodeURIComponent(body)}`}
 const LOCK='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function payButton(compact){return `<button class="btn gold pay" id="payNow">${LOCK} Checkout securely</button>${compact?'':`<div class="paymarks" aria-label="Accepted: cards, Apple Pay, Google Pay"><span>Visa</span><span>Mastercard</span><span>Amex</span><span>Apple Pay</span><span>Google Pay</span></div><p class="muted small" style="margin:-4px 0 0;text-align:center">Secure payment by Stripe. We never see your card details.</p>`}`}
 async function startCheckout(btn){
@@ -594,7 +594,7 @@ function pThanks(){
    <p class="sthanks" style="margin-top:0">Your treasures are safe in the hoard!</p>
    ${paidRef&&(CONFIG.reviews.trustpilotUrl||CONFIG.reviews.googleReviewsUrl)?`<p class="snote">When your cards arrive, a quick review would mean the world to a small shop: ${[CONFIG.reviews.trustpilotUrl&&`<a href="${esc(CONFIG.reviews.trustpilotUrl)}" target="_blank" rel="noopener">Trustpilot</a>`,CONFIG.reviews.googleReviewsUrl&&`<a href="${esc(CONFIG.reviews.googleReviewsUrl)}" target="_blank" rel="noopener">Google</a>`].filter(Boolean).join(' or ')}.</p>`:''}
    <p class="snote">${paidRef?'Stripe has emailed your receipt. We\u2019ll check every card, pack your order by hand and email you when it\u2019s on its way.':'If you\u2019ve just paid, your receipt is on its way from Stripe by email.'} Questions? Email ${esc(CONFIG.shopEmail)}${paidRef?` quoting ${esc(paidRef)}`:''}.</p>
-   <div class="row noprint" style="justify-content:center;margin-top:18px">${paidFromApp&&!IN_APP?`<a class="btn gold" id="backToApp" href="${esc(appReturnUrl())}">Back to the Mana Hoard app</a>`:'<a class="btn gold" href="#shop">Back to the Hoard</a>'}</div></article></section>`}
+   <div class="row noprint" style="justify-content:center;margin-top:18px">${paidFromApp&&!IN_APP?`<a class="btn gold" id="backToApp" href="${esc(appReturnUrl())}">Back to the ManaHoard app</a>`:'<a class="btn gold" href="#shop">Back to the Hoard</a>'}</div></article></section>`}
 const appReturnUrl=()=>`intent://paid?session=${encodeURIComponent(paidSession)}#Intent;scheme=manahoard;package=uk.co.manahoard.app;end`;
 function orderRef(){let r=store.get('mh-ref','');if(!r){r='MH-'+Date.now().toString(36).toUpperCase().slice(-6);store.set('mh-ref',r)}return r}
 
@@ -640,7 +640,7 @@ function colChange(t){
   return true}
 
 /* ---------- manager: invoices (business details stay in this browser) ---------- */
-const bizDefault=()=>({name:'Mana Hoard',addr:'',email:CONFIG.shopEmail,pay:'',thanks:'Thank you for adding to your hoard!',next:1001});
+const bizDefault=()=>({name:'ManaHoard',addr:'',email:CONFIG.shopEmail,pay:'',thanks:'Thank you for adding to your hoard!',next:1001});
 let biz={...bizDefault(),...store.get('mh-biz',{})};
 let inv={cust:'',email:'',addr:'',lines:[],post:0,note:'',...store.get('mh-inv',{})};
 const saveInv=()=>{store.set('mh-inv',inv);store.set('mh-biz',biz)};
@@ -668,7 +668,7 @@ function mInvoices(){
 function invEmail(){const no='MH-'+biz.next;return `Hi ${inv.cust||'there'},\n\nThank you for your order! Here's invoice ${no}:\n\n${inv.lines.map(l=>`${l.qty} x ${l.name} (${l.set}, ${l.cond}${isFoil(l.finish)?', foil':''}) @ ${gbp(l.price)}`).join('\n')}\nPostage: ${gbp(inv.post)}\nTotal: ${gbp(invSub()+inv.post)}\n\n${biz.pay?`How to pay:\n${biz.pay}\n\n`:''}I'll post your cards as soon as payment arrives.\n\n${biz.thanks}\n${biz.name}`}
 
 /* ---------- printable sheets ---------- */
-const sheetLogo=`<picture><source srcset="assets/logo-small.webp" type="image/webp"><img src="assets/logo-small.png" alt="Mana Hoard" width="160" height="148"></picture>`;
+const sheetLogo=`<picture><source srcset="assets/logo-small.webp" type="image/webp"><img src="assets/logo-small.png" alt="ManaHoard" width="160" height="148"></picture>`;
 const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 function sheetTable(lines){return `<table class="stable"><thead><tr><th>Card</th><th>Set</th><th>Cond.</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Total</th></tr></thead><tbody>${lines.map(l=>`<tr><td><b>${esc(l.name)}</b>${isFoil(l.finish)?` <span class="sfoil">${esc(l.finish)}</span>`:''}</td><td>${esc(l.set)}${l.num?' #'+esc(l.num):''}</td><td>${esc(l.cond)}</td><td class="n">${l.qty}</td><td class="n">${gbp(l.price)}</td><td class="n">${gbp(l.price*l.qty)}</td></tr>`).join('')}</tbody></table>`}
 function pOrder(){
@@ -682,7 +682,7 @@ function pOrder(){
     ${note?`<p class="snote"><b>Your note:</b> ${esc(note)}</p>`:''}
     <p class="snote">${CONFIG.checkoutUrl?`Pay securely by card, Apple Pay or Google Pay with <b>Checkout securely</b>, or email this order to ${esc(CONFIG.shopEmail)} quoting the reference and we'll send an invoice.`:`Send this order with <b>Email this order</b>, or email it to ${esc(CONFIG.shopEmail)} quoting the reference. We'll check every card, confirm postage and send an invoice. Nothing is charged yet.`}</p>
     <p class="sthanks">Thank you for visiting the hoard!</p>
-    <footer class="sfoot">Mana Hoard · ${esc(CONFIG.shopEmail)}</footer></article></section>`}
+    <footer class="sfoot">ManaHoard · ${esc(CONFIG.shopEmail)}</footer></article></section>`}
 function pInvoice(){
   if(!inv.lines.length)return `<section class="band wrap"><div class="empty"><h3>This invoice has no cards yet</h3><p>Build it in the Hoard Manager first.</p><p><a class="btn gold" href="#manager" data-tab="invoices">Open Invoices</a></p></div></section>`;
   const sub=invSub();
@@ -761,7 +761,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
   if(t.id==='apAdd'){const name=$('#apName').value.trim(),kind=$('#apKind').value,price=Math.round((parseFloat($('#apPrice').value)||0)*100),qty=Math.max(0,parseInt($('#apQty').value,10)||0),ph=$('#apPhoto').value.trim();
     if(!name){toast('Give the product a name');return}if(!price){toast('Add a price');return}if(ph&&!photoUrl(ph)){toast('Photo must be a file in assets/products/ or an https:// address');return}
     const sealed=/booster|bundle|prerelease|deck$|commander deck|starter deck/i.test(kind),set=$('#apSet').value.trim().toUpperCase();
-    const it={id:uid(),name,set:set||(sealed?'':'ACC'),setName:set||(sealed?'Sealed':/mana hoard/i.test(name)?'Mana Hoard merch':'Accessories'),num:'',finish:kind,kind,rarity:'special',cond:'MT',lang:'en',qty,price,cat:sealed?'Sealed':'Accessories',live:true,added:Date.now()};
+    const it={id:uid(),name,set:set||(sealed?'':'ACC'),setName:set||(sealed?'Sealed':/mana ?hoard/i.test(name)?'ManaHoard merch':'Accessories'),num:'',finish:kind,kind,rarity:'special',cond:'MT',lang:'en',qty,price,cat:sealed?'Sealed':'Accessories',live:true,added:Date.now()};
     if(ph)it.photo=ph;S.items.unshift(it);markDirty();render(false);toast(`${name} added and live`);return}
   if(t.id==='ownDeckGo'){ownDeck.text=$('#ownDeckText').value;store.set('mh-owndeck',ownDeck.text);if(!ownDeck.text.trim()){toast('Paste a decklist first');return}checkOwnDeck();render(false);return}
   if(t.id==='ownDeckMissing'&&ownDeck.res){const txt=ownDeck.res.rows.filter(r=>!r.basic&&r.live+r.draft<r.w.qty).map(r=>`${r.w.qty-r.live-r.draft} ${r.w.name}`).join('\n');toast(txt?(await copy(txt)?'Missing cards copied':'Copy was blocked'):'You have everything!');return}
@@ -771,7 +771,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
   if(t.dataset.dpage!==undefined){deckState.page=+t.dataset.dpage;render(false);document.querySelector('#deckActions')?.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(t.id==='deckAdd'&&deckState.result){let n=0;deckState.result.rows.forEach(r=>r.picks.forEach(x=>{const b=basket.find(y=>y.id===x.p.id);if(b)b.qty=Math.min(x.p.qty,b.qty+x.take);else basket.push({id:x.p.id,qty:x.take});n+=x.take}));store.set('mh-basket',basket);renderBasket();matchDeck();render(false);toast(`${n} card${n===1?'':'s'} added to your basket`);openDrawer(true);return}
   if(t.id==='deckCopyMissing'&&deckState.result){const txt=deckState.result.rows.filter(r=>!r.skippedBasic&&r.got<r.w.qty).map(r=>`${r.w.qty-r.got} ${r.w.name}`).join('\n');toast(await copy(txt)?'Missing cards copied':'Copy was blocked');return}
-  if(t.id==='printSheet'){try{if(IN_APP&&window.ManaHoardApp.print)window.ManaHoardApp.print(document.querySelector('.sheet h2')?.textContent||'Mana Hoard');else window.print()}catch{toast('Use your browser’s Print option to save it as a PDF')}return}
+  if(t.id==='printSheet'){try{if(IN_APP&&window.ManaHoardApp.print)window.ManaHoardApp.print(document.querySelector('.sheet h2')?.textContent||'ManaHoard');else window.print()}catch{toast('Use your browser’s Print option to save it as a PDF')}return}
   if(t.id==='addCol'){S.settings.collections.push(colNorm({name:'New collection',hue:Math.floor(Math.random()*360)}));markDirty();render(false);const all=document.querySelectorAll('.colcard');all[all.length-1]?.scrollIntoView({block:'center'});return}
   if(t.dataset.colmove){const id=t.closest('[data-col]').dataset.col,a=S.settings.collections,i=a.findIndex(c=>c.id===id),j=i+(+t.dataset.colmove);if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];markDirty();render(false)}return}
   if(t.hasAttribute('data-coldel')){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Click again to remove';return}const id=t.closest('[data-col]').dataset.col;S.settings.collections=S.settings.collections.filter(c=>c.id!==id);markDirty();render(false);return}
@@ -804,7 +804,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
     $('#undo').onclick=()=>{S.items.splice(i,0,gone);markDirty();render(false);tEl.classList.remove('on')};tt=setTimeout(()=>{tEl.classList.remove('on');tEl.style.pointerEvents='none'},6000);return}
   if(t.dataset.exp){const live=S.items.filter(i=>i.live&&i.qty>0);const q=v=>/[",\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:String(v);
     const csv=t.dataset.exp==='cm'?['Name,Expansion,Set code,Collector number,Language,Condition,Foil,Quantity,Price (GBP)',...live.map(i=>[i.name,i.setName,i.set,i.num,(i.lang||'en').toUpperCase(),i.cond,isFoil(i.finish)?'Y':'',i.qty,(i.price/100).toFixed(2)].map(q).join(','))]
-     :['Handle,Title,Vendor,Type,Tags,Published,Option1 Name,Option1 Value,Variant SKU,Variant Inventory Qty,Variant Price,Variant Requires Shipping',...live.map(i=>{const h=(i.name+'-'+i.set+'-'+(i.num||'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return [h,i.name,'Mana Hoard',i.cat,[i.set,rk(i.rarity),i.finish].join(', '),'TRUE','Condition',`${CONDS[i.cond]} ${i.finish}`,i.id,i.qty,(i.price/100).toFixed(2),'TRUE'].map(q).join(',')})];
+     :['Handle,Title,Vendor,Type,Tags,Published,Option1 Name,Option1 Value,Variant SKU,Variant Inventory Qty,Variant Price,Variant Requires Shipping',...live.map(i=>{const h=(i.name+'-'+i.set+'-'+(i.num||'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return [h,i.name,'ManaHoard',i.cat,[i.set,rk(i.rarity),i.finish].join(', '),'TRUE','Condition',`${CONDS[i.cond]} ${i.finish}`,i.id,i.qty,(i.price/100).toFixed(2),'TRUE'].map(q).join(',')})];
     const txt=csv.join('\n');$('#expout').innerHTML=`<div class="bar"><b>${live.length} rows</b><div class="row"><button class="btn sm" id="dlExp" data-name="${t.dataset.exp==='cm'?'cardmarket-stock.csv':'shopify-products.csv'}">Download CSV</button><button class="btn sm ghost" id="copyExp">Copy CSV</button></div></div><textarea readonly style="min-height:260px;font:13px/1.4 ui-monospace,monospace" id="exptxt"></textarea>`;$('#exptxt').value=txt;return}
   if(t.id==='copyExp'){const ok=await copy($('#exptxt').value);toast(ok?'CSV copied — paste into a .csv file or sheet':'Copy blocked — select the text and copy it');if(!ok)$('#exptxt').select();return}
   if(t.id==='ptApply'&&mgr.pt){const R=mgr.pt.report;S.items=mgr.pt.items;S.settings.pt.last=new Date().toISOString();const added=R.added.map(a=>a.id);mgr.pt=null;mgr.tab='publish';markDirty();render(false);

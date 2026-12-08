@@ -1,6 +1,6 @@
 {
-  "name": "Mana Hoard",
-  "short_name": "Mana Hoard",
+  "name": "ManaHoard",
+  "short_name": "ManaHoard",
   "description": "Independent UK shop for Magic: The Gathering singles, Commander staples and sealed product.",
   "start_url": "./",
   "scope": "./",
