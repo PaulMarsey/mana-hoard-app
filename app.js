@@ -95,11 +95,13 @@ const sfImg=u=>typeof u==='string'&&/^https:\/\/[a-z0-9.-]+\.scryfall\.io\//i.te
 function pcard(l){
   const st=l.qty<=0?['out','Sold out']:l.qty<=2?['low',`Only ${l.qty} left`]:['in','In stock'];
   const sealed=l.cat==='Sealed'||l.cat==='Accessories';
-  return `<button class="pcard${l.qty<=0?' soldout':''}${onSale(l)?' onsale':''}" data-open="${esc(l.id)}" aria-label="${esc(l.name)}, ${esc(l.set)}, ${gbp(l.price)}">
+  const inB=(basket.find(b=>b.id===l.id)||{}).qty||0,full=inB>=l.qty;
+  const qa=l.qty<=0?`<button class="btn sm qadd" disabled aria-label="${esc(l.name)} is sold out">Sold out</button>`:`<button class="btn gold sm qadd" data-qadd="${esc(l.id)}" aria-label="Add ${esc(l.name)} to basket"${full?' disabled':''}>${full?'In basket ✓':'Add to basket'}</button>`;
+  return `<div class="pcell"><button class="pcard${l.qty<=0?' soldout':''}${onSale(l)?' onsale':''}" data-open="${esc(l.id)}" aria-label="${esc(l.name)}, ${esc(l.set)}, ${gbp(l.price)}">
   <div class="pimg">${art(l)}</div>
   <div class="pbody"><h3>${esc(l.name)}</h3>
   <div class="badges"><span class="setcode">${esc(l.set||'—')}</span>${sealed?`<span class="badge">${esc(l.cat)}</span>`:`<span class="cond c-${condTone(l.cond)}" title="${esc(CONDS[l.cond]||l.cond)}">${esc(l.cond)}</span><span class="badge">${esc((l.lang||'en').toUpperCase())}</span>`}${isFoil(l.finish)?`<span class="badge foil">${esc(l.finish)}</span>`:''}</div>
-  <div class="prow"><span class="pricewrap">${onSale(l)?`<s class="was">${gbp(l.was)}</s>`:''}<span class="price">${gbp(l.price)}</span></span><span class="stock ${st[0]}">${st[1]}</span></div></div>${onSale(l)?`<span class="salebadge">Sale −${Math.round((1-l.price/l.was)*100)}%</span>`:''}</button>`}
+  <div class="prow"><span class="pricewrap">${onSale(l)?`<s class="was">${gbp(l.was)}</s>`:''}<span class="price">${gbp(l.price)}</span></span><span class="stock ${st[0]}">${st[1]}</span></div></div>${onSale(l)?`<span class="salebadge">Sale −${Math.round((1-l.price/l.was)*100)}%</span>`:''}</button>${qa}</div>`}
 const isDemoItem=i=>/^(msh|demo)-/.test(i.id)||i.id==='msc-deck'||i.id==='acc-sleeves';
 const onSale=l=>(+l.was||0)>(+l.price||0)&&l.price>0;
 
@@ -553,16 +555,16 @@ function download(name,text,type){const a=document.createElement('a');a.href=URL
 const bQty=()=>basket.reduce((s,b)=>s+b.qty,0);
 function addToBasket(id,n=1){const l=byId(id);if(!l||l.qty<=0)return;const b=basket.find(x=>x.id===id);const have=b?b.qty:0;const q=Math.min(l.qty,have+n);
   if(b)b.qty=q;else basket.push({id,qty:q});store.set('mh-basket',basket);renderBasket();toast(`${l.name} added to your basket`)}
+function syncQadd(){document.querySelectorAll('[data-qadd]').forEach(btn=>{if(btn.classList.contains('done'))return;const l=byId(btn.dataset.qadd),b=basket.find(x=>x.id===btn.dataset.qadd),full=!!(l&&b&&b.qty>=l.qty);btn.disabled=full;btn.textContent=full?'In basket ✓':'Add to basket'})}
 function renderBasket(){
-  if(PUB.ok){const n=basket.length;basket=basket.filter(b=>byId(b.id));if(basket.length!==n)store.set('mh-basket',basket)}$('#bcount').textContent=bQty();{const c2=$('#bcount2');if(c2){c2.textContent=bQty();c2.hidden=!bQty()}}
+  if(PUB.ok){const n=basket.length;basket=basket.filter(b=>byId(b.id));if(basket.length!==n)store.set('mh-basket',basket)}$('#bcount').textContent=bQty();syncQadd();{const c2=$('#bcount2');if(c2){c2.textContent=bQty();c2.hidden=!bQty()}}
   const lines=basket.map(b=>({b,l:byId(b.id)})).filter(x=>x.l);const sub=lines.reduce((s,{b,l})=>s+l.price*b.qty,0);
-  $('#dbody').innerHTML=lines.length?lines.map(({b,l})=>`<div class="line">${art(l)}<div><b>${esc(l.name)}</b><br><span class="muted small">${esc(l.set)} · ${esc(l.cond)} · ${esc(l.finish)} · ${gbp(l.price)}</span></div>
+  $('#dbody').innerHTML=lines.length?`<div class="bhead"><span class="muted small">${bQty()} item${bQty()===1?'':'s'} in your basket</span><button class="btn ghost sm emptyb" id="emptyBasket">Empty basket</button></div>`+lines.map(({b,l})=>`<div class="line">${art(l)}<div><b>${esc(l.name)}</b><br><span class="muted small">${esc(l.set)} · ${esc(l.cond)} · ${esc(l.finish)} · ${gbp(l.price)}</span></div>
    <div class="qty"><button data-bq="${esc(b.id)}" data-d="-1" aria-label="One fewer">−</button><span>${b.qty}</span><button data-bq="${esc(b.id)}" data-d="1" aria-label="One more"${b.qty>=l.qty?' disabled':''}>+</button></div></div>`).join(''):'<div class="empty" style="margin-top:20px"><h3>Your basket is empty</h3><p>Find something legendary in the Hoard.</p></div>';
   $('#dfoot').innerHTML=lines.length?`<div class="bar" style="margin:0"><span>Subtotal</span><b class="price">${gbp(sub)}</b></div>${postageBar(sub)}<p class="muted small" style="margin:0">${CONFIG.dispatchPromise?`<b>${esc(CONFIG.dispatchPromise)}.</b> `:''}${letterHint(lines,sub)}${CONFIG.checkoutUrl?'Choose postage at checkout. Got a discount code? Add it on the payment page.':'Send your basket by email and the shop will confirm stock, delivery and payment.'}</p>
    <div><label class="l" for="bnote">Note (optional)</label><input type="text" id="bnote" placeholder="e.g. combine postage with last order" value="${esc(store.get('mh-note',''))}"></div>
    ${sub<(+CONFIG.minOrder||0)?`<p class="note" style="margin:0">Our minimum order is <b>${gbp(CONFIG.minOrder)}</b>: add <b>${gbp(CONFIG.minOrder-sub)}</b> more to check out.</p>`:`${CONFIG.checkoutUrl?`${payButton()}<button class="btn ghost" id="sendReq">Email this order instead</button>`:`<button class="btn gold" id="sendReq">Email this order</button>`}<a class="linkbtn" href="#order" style="text-align:center">View &amp; print order summary</a>`}
-   ${CONFIG.checkoutUrl?'':`<p class="muted small" style="margin:0">Or send it to ${esc(CONFIG.shopEmail)}</p>`}
-   <button class="linkbtn emptyb" id="emptyBasket">Empty basket</button>`:''}
+   ${CONFIG.checkoutUrl?'':`<p class="muted small" style="margin:0">Or send it to ${esc(CONFIG.shopEmail)}</p>`}`:''}
 function summary(){return basket.map(b=>{const l=byId(b.id);return `${b.qty} x ${l.name} (${l.set} ${l.num||''}, ${l.cond}, ${l.finish}) @ ${gbp(l.price)}`}).join('\n')+`\nSubtotal: ${gbp(basket.reduce((s,b)=>s+byId(b.id).price*b.qty,0))}`}
 function sendRequest(){
   if(basket.reduce((s,b)=>s+(byId(b.id)?.price||0)*b.qty,0)<(+CONFIG.minOrder||0)){toast(`Minimum order is ${gbp(CONFIG.minOrder)}`);return}
@@ -731,6 +733,7 @@ addEventListener('hashchange',()=>{if($('#drawer').classList.contains('open'))op
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.qadd){const id=t.dataset.qadd;addToBasket(id);t.classList.add('done');t.textContent='Added ✓';setTimeout(()=>{if(t.isConnected){t.classList.remove('done');syncQadd()}},1200);return}
   if(t.dataset.open){openCard(t.dataset.open);return}
   if(t.dataset.add){addToBasket(t.dataset.add);$('#dlg').close();return}
   if(t.hasAttribute('data-close')){$('#dlg').close();return}
@@ -750,7 +753,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
   if(t.id==='emptyBasket'){
     // two taps so a stray tap can't clear the basket
     if(t.dataset.armed){basket=[];store.set('mh-basket',basket);store.set('mh-note','');renderBasket();if(['order','deck'].includes(route()))render(false);toast('Basket emptied')}
-    else{t.dataset.armed='1';t.classList.add('armed');t.textContent='Tap again to empty your basket';setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.classList.remove('armed');t.textContent='Empty basket'}},4000)}
+    else{t.dataset.armed='1';t.classList.add('armed');t.textContent='Tap again to empty';setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.classList.remove('armed');t.textContent='Empty basket'}},4000)}
     return}
   if(t.dataset.bq){const b=basket.find(x=>x.id===t.dataset.bq);if(b){b.qty+=+t.dataset.d;if(b.qty<=0)basket=basket.filter(x=>x!==b);store.set('mh-basket',basket);renderBasket()}return}
   if(t.id==='sendReq'){sendRequest();return}
