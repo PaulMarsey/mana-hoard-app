@@ -223,8 +223,9 @@ const JARS=list=>pubCols().map(c=>[c,list.filter(p=>colMatch(c,p)).length]).filt
 function pHome(){
   const {list,demo}=catalogue();const fav=[...list].sort((a,b)=>b.price-a.price).slice(0,4);const recent=[...list].sort((a,b)=>(b.added||0)-(a.added||0)).slice(0,6);
   const singles=[...list].filter(isCard).sort((a,b)=>(!!sfImg(b.img)-!!sfImg(a.img))||(b.price-a.price));
-  const heroCards=(singles.length>=3?singles:fav.length>=3?fav:DEMO).slice(0,3);
-  const treasures=singles.length>=7?singles.slice(3,7):singles.length>=4?singles.slice(0,4):fav;
+  const heroCards=(singles.length>=3?singles:fav.length>=3?fav:DEMO).slice(0,7),heroFront=heroCards.slice(0,3),heroBack=heroCards.slice(3,7);
+  const rest=singles.slice(heroCards.length),treasures=rest.length>=4?rest.slice(0,4):singles.length>=4?singles.slice(0,4):fav;
+  const scard=(c,cls)=>`<button class="scard ${cls}" data-open="${esc(c.id)}" aria-label="${esc(c.name)}">${art(c)}</button>`;
   const motes=Array.from({length:12},(_,i)=>`<i class="mote" style="--x:${6+i*7.8}%;--y:${18+(i*29)%60}%;--d:${7+(i*37)%6}s;--dl:-${(i*1.3)%8}s"></i>`).join('');
   const jars=JARS(list);
   return `<section class="hero"><div class="wrap hgrid"><div class="htext">
@@ -233,7 +234,7 @@ function pHome(){
    <p class="lead">Curl up in the hoard. Singles, Commander staples and sealed Magic: The Gathering, gathered and cared for by an independent UK shop run by a player.</p>
    <form class="hsearch" id="hsearch" role="search"><input type="search" id="hq" placeholder="What are you hunting for?" aria-label="Search cards" autocomplete="off"><button class="btn gold" type="submit">Search</button></form>
    <div class="trust"><span>${esc(CONFIG.dispatchPromise||'Packed with care')}</span>${CONFIG.freePostageOver?`<span>Free UK postage over ${gbp(CONFIG.freePostageOver).replace('.00','')}</span>`:''}<span>Priced in pounds</span></div></div>
-   <div class="scene">${HoardArt.burrowBack()}<div class="scards">${heroCards.map(c=>`<button class="scard" data-open="${esc(c.id)}" aria-label="${esc(c.name)}">${art(c)}</button>`).join('')}</div>${HoardArt.burrowFront()}${motes}</div></div></section>
+   <div class="scene">${HoardArt.burrowBack()}<div class="scards">${heroBack.map((c,i)=>scard(c,'back b'+(i+1))).join('')}${heroFront.map((c,i)=>scard(c,'f'+(i+1))).join('')}</div>${HoardArt.burrowFront()}${motes}</div></div></section>
   <section class="promisebar"><ul class="promise wrap">${promiseItems()}</ul></section>
   ${jars.length?`<section class="band wrap"><div class="head"><h2>Browse the shelves</h2><a href="#shop">Everything →</a></div>
    <div class="shelf">${jars.map(([c,n])=>`<button class="jarbtn" data-jar="${esc(c.id)}" aria-label="${esc(c.name)}: ${n} item${n===1?'':'s'}">${HoardArt.jar(c.name,c.hue,.35+((n%7)/12),`${n} in the hoard`)}</button>`).join('')}</div></section>`:''}

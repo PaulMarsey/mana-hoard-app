@@ -70,10 +70,17 @@ nav.main a[aria-current=page]{color:var(--gold2);background:rgba(242,184,75,.1)}
 .scards{position:absolute;inset:0;z-index:2;pointer-events:none}
 .scard{position:absolute;bottom:13%;width:17%;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transform-origin:50% 100%;filter:drop-shadow(0 12px 14px rgba(40,15,0,.55)) drop-shadow(0 0 18px rgba(255,200,110,.35));transition:transform .25s}
 .scard{width:19%}
-.scard:nth-child(1){left:20%;transform:rotate(-12deg)}
-.scard:nth-child(2){left:40.5%;bottom:17%;transform:rotate(-1deg)}
-.scard:nth-child(3){left:61%;transform:rotate(11deg)}
-.scard:hover{transform:translateY(-8px) rotate(0)!important}
+.scard.f1{left:20%;transform:rotate(-12deg)}
+.scard.f2{left:40.5%;bottom:17%;transform:rotate(-1deg)}
+.scard.f3{left:61%;transform:rotate(11deg)}
+/* second row: four slightly smaller cards set higher up the hoard, behind the front three */
+.scard.back{width:15.5%;filter:brightness(.8) drop-shadow(0 10px 12px rgba(40,15,0,.55)) drop-shadow(0 0 14px rgba(255,200,110,.25))}
+.scard.b1{left:8.25%;bottom:29%;transform:rotate(-18deg)}
+.scard.b2{left:30.25%;bottom:33%;transform:rotate(-7deg)}
+.scard.b3{left:54.25%;bottom:33%;transform:rotate(7deg)}
+.scard.b4{left:76.25%;bottom:29%;transform:rotate(18deg)}
+.scard:hover{transform:translateY(-8px) rotate(0)!important;z-index:3}
+.scard.back:hover{filter:brightness(1) drop-shadow(0 12px 14px rgba(40,15,0,.55)) drop-shadow(0 0 18px rgba(255,200,110,.35))}
 .scene-front{z-index:1}
 .mote{position:absolute;z-index:3;left:var(--x);top:var(--y);width:5px;height:5px;border-radius:50%;background:#ffe3a1;box-shadow:0 0 10px 3px rgba(255,200,110,.7);opacity:.0;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){
